@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Dialer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#102A43;--navy-2:#1B3A57;--navy-ink:#D9E4EE;--navy-muted:#8CA3B8;
+  --bg:#F1F5F7;--panel:#FFFFFF;--ink:#142433;--muted:#5C6B78;--line:#DCE3E8;--soft:#F6F9FA;
+  --accent:#0B7A75;--accent-2:#096661;--accent-ink:#FFFFFF;--accent-soft:#E3F2F1;
+  --hot:#E5484D;--warm:#E8902C;--ok:#2E8B57;--cb:#2F6FDB;--vm:#6A5ACD;--na:#A87318;--ni:#64748B;--bad:#9B2C2C;--dnc:#52525B;
+  --radius:12px;--shadow:0 1px 2px rgba(16,42,67,.06),0 4px 14px rgba(16,42,67,.05);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --navy:#0A1C2E;--navy-2:#14304A;--bg:#0E151C;--panel:#16202A;--ink:#E4EBF0;--muted:#93A3B1;--line:#26333F;--soft:#1B2631;
+  --accent:#2BB3A9;--accent-2:#38C6BC;--accent-ink:#06201E;--accent-soft:#143532;--shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 "Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:var(--navy);color:var(--navy-ink);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#fff}
+.brand b{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em;color:#fff}
+.brand span{font-size:12px;color:var(--navy-muted)}
+.nav-group{font-size:12px;color:var(--navy-muted);padding:16px 10px 6px}
+.side .tab,.side .navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;color:var(--navy-ink);padding:9px 10px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer}
+.side .tab:hover,.side .navbtn:hover{background:var(--navy-2)}
+.side .tab.on{background:#fff;color:var(--navy)}
+.side svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cnt{margin-left:auto;min-width:22px;padding:0 7px;border-radius:999px;background:var(--hot);color:#fff;font-size:12px;font-weight:700;text-align:center}
+.dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--warm)}
+.side-foot{margin-top:auto;font-size:12px;color:var(--navy-muted);padding:10px;line-height:1.5}
+.side-foot kbd{background:var(--navy-2);color:var(--navy-ink);border-radius:4px;padding:0 5px;font:inherit;font-weight:700}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:16px;padding:18px 28px 14px;flex-wrap:wrap}
+.topbar h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.stats{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.stats span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.stats b{color:var(--ink);font-weight:700}
+.work{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;padding:0 28px 28px;align-items:start}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.callcol{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px}
+.panel h2{font-size:15px;font-weight:700;margin:0 0 12px}
+.muted{color:var(--muted)}
+
+/* ---------- buttons ---------- */
+button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 13px;font-weight:600;font-size:13.5px;cursor:pointer;transition:background .12s,border-color .12s}
+button:hover{border-color:#B9C6CF;background:var(--soft)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+button.danger{color:var(--bad)}
+button.ghost{border-color:transparent;background:none;color:var(--muted)}
+button.ghost:hover{background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sm{font-size:12.5px;padding:4px 10px;border-radius:8px}
+.dial{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;font-size:18px;font-weight:700;padding:16px;border-radius:14px}
+.dial kbd,.key{font:inherit;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px}
+.dial kbd{background:rgba(255,255,255,.22)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---------- call card ---------- */
+.current{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.current .name{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.current .phone{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--accent);margin:0 0 4px;line-height:1.2}
+.current .meta{color:var(--muted);font-size:13px}
+.timer{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:2px 10px}
+.hist{font-size:12.5px;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:10px}
+.hist div{margin:3px 0}
+.outcomes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ogroup .olabel{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:5px}
+.obtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.outcomes button{--c:var(--ni);display:flex;align-items:center;justify-content:space-between;text-align:left;border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));background:color-mix(in srgb,var(--c) 8%,var(--panel));color:var(--ink);border-left:4px solid var(--c);padding:9px 10px;border-radius:9px}
+.outcomes button:hover{background:color-mix(in srgb,var(--c) 18%,var(--panel));border-color:var(--c)}
+.outcomes button .key{background:var(--c);color:#fff}
+.o-hot{--c:var(--hot)!important}.o-warm{--c:var(--warm)!important}.o-answered{--c:var(--ok)!important}.o-callback{--c:var(--cb)!important}
+.o-voicemail{--c:var(--vm)!important}.o-noanswer{--c:var(--na)!important}
+.o-notint{--c:var(--ni)!important}.o-bad{--c:var(--bad)!important}.o-dnc{--c:var(--dnc)!important}
+.outcomes .o-hot,.outcomes .o-warm{font-weight:700}
+
+/* ---------- forms ---------- */
+textarea,input,select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;width:100%}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{resize:vertical}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);padding:0}
+.check{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--ink);font-weight:500;font-size:13.5px}
+.warn{background:color-mix(in srgb,var(--warm) 14%,var(--panel));color:var(--ink);border-left:4px solid var(--warm);border-radius:10px;padding:9px 12px;font-size:13px;margin-top:10px}
+.hidden{display:none!important}
+
+/* ---------- tables ---------- */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.toolbar input,.toolbar select{width:auto;flex:1;min-width:150px}
+.tablewrap{max-height:calc(100vh - 250px);min-height:200px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+td.note{white-space:normal;min-width:200px;max-width:340px;color:var(--muted)}
+td.addr{white-space:normal;min-width:150px;max-width:220px}
+.modal td{white-space:normal}
+th{color:var(--muted);font-weight:600;font-size:12.5px;position:sticky;top:0;background:var(--soft);z-index:1}
+tbody tr:last-child td{border-bottom:none}
+tr.active td{background:var(--accent-soft)}
+tbody.click tr:hover td{background:var(--soft);cursor:pointer}
+.modal table th{position:static}
+.pill{--c:var(--ni);display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--c) 15%,transparent);color:color-mix(in srgb,var(--c) 85%,var(--ink))}
+.tag{display:inline-block;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--soft);border:1px solid var(--line);color:var(--muted);margin-left:5px}
+a.link{color:var(--ink);text-decoration:none;font-weight:700}
+a.link:hover{color:var(--accent);text-decoration:underline}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;min-width:80px;margin-top:5px}
+.prog>i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+/* ---------- drawer & modals ---------- */
+.scrim{position:fixed;inset:0;background:rgba(10,24,38,.45);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--panel);z-index:21;overflow:auto;padding:22px 24px 40px;box-shadow:-10px 0 30px rgba(10,24,38,.18);animation:slidein .18s ease-out}
+@keyframes slidein{from{transform:translateX(30px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.drawer{animation:none}}
+.drawer .dhead{position:sticky;top:-22px;background:var(--panel);margin:-22px -24px 0;padding:18px 24px 12px;border-bottom:1px solid var(--line);z-index:2}
+.drawer section{scroll-margin-top:70px;padding:18px 0;border-bottom:1px solid var(--line)}
+.drawer section:last-child{border-bottom:none}
+.drawer h3{margin:0 0 4px;font-size:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(10,24,38,.45);display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;overflow:auto;z-index:22}
+.modal{background:var(--panel);border-radius:18px;max-width:800px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(10,24,38,.25)}
+.modal h3{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+h4{font-size:14px;font-weight:700;margin:20px 0 8px}
+details summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;margin-top:12px}
+code{background:var(--soft);border-radius:4px;padding:1px 5px;font-size:12.5px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--navy);color:#fff;padding:11px 16px;border-radius:12px;font-size:13.5px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:30;max-width:min(640px,92vw);box-shadow:0 8px 24px rgba(10,24,38,.25)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:1180px){.work{grid-template-columns:1fr}.callcol{position:static}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px 12px;z-index:5;gap:2px}
+  .brand{padding:0 8px 0 0}.brand span,.nav-group,.side-foot{display:none}
+  .side .tab,.side .navbtn{width:auto;padding:7px 9px;font-size:13px}
+  .topbar,.work{padding-left:16px;padding-right:16px}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" aria-label="Main">
+  <div class="brand">
+    <div class="brand-mark"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div>
+    <div><b>Power Dialer</b><span>Calls through TextNow</span></div>
+  </div>
+  <div class="tabs" style="display:contents">
+    <button class="tab on" data-tab="list"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h12"/></svg>Pipeline</button>
+    <button class="tab" data-tab="leads"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 3 2 3-5z"/></svg>Hot &amp; Warm<span class="cnt hidden" id="leadsCnt"></span></button>
+    <button class="tab" data-tab="lists"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>All lists</button>
+    <button class="tab" data-tab="crm"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 8M22 21c0-3-2-6-5-6.5"/></svg>Contacts</button>
+  </div>
+  <div class="nav-group">Setup</div>
+  <button class="navbtn" data-drawer="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Calling settings</button>
+  <button class="navbtn" data-drawer="recording"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>Recording</button>
+  <button class="navbtn" data-drawer="data"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Backup<span class="dot hidden" id="backupDot" title="Time for a backup"></span></button>
+  <div class="side-foot">Shortcuts: <kbd>N</kbd> dial next · <kbd>1</kbd>–<kbd>9</kbd> log result · <kbd>S</kbd> skip · <kbd>C</kbd> copy number · <kbd>P</kbd> play recording</div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <h1 id="viewTitle">Pipeline</h1>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="work">
+  <!-- ============ CALL COLUMN ============ -->
+  <div class="callcol">
+    <div class="panel">
+      <button class="primary dial" id="dialBtn">Dial next <kbd>N</kbd></button>
+      <div class="hint" id="resumeInfo" style="text-align:center"></div>
+      <div class="warn hidden" id="hoursWarn"></div>
+
+      <div class="current hidden" id="currentCard">
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+          <div class="name" id="cName"></div>
+          <span class="timer" id="cTimer"></span>
+        </div>
+        <div class="phone" id="cPhone"></div>
+        <div class="meta" id="cMeta"></div>
+        <div class="hist" id="cHist"></div>
+        <div class="row" id="consentRow" style="margin-top:10px"></div>
+        <div class="row hidden" id="playWrap" style="margin-top:8px">
+          <button class="primary" id="playBtn">Play recording <span class="key" style="background:rgba(255,255,255,.22)">P</span></button>
+          <button id="stopBtn" class="hidden">Stop recording</button>
+          <span class="timer" id="playProg"></span>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="sm" id="recopyBtn">Copy number</button>
+          <button class="sm" id="openTnBtn">Open TextNow</button>
+          <button class="sm" id="cardInfoBtn">Contact details</button>
+        </div>
+        <label for="cNotes">Notes from this call</label>
+        <textarea id="cNotes" rows="2" placeholder="What did they say? Saved to their history."></textarea>
+        <div id="cbWrap" class="hidden">
+          <label for="cbWhen">Call them back on</label>
+          <input type="datetime-local" id="cbWhen">
+        </div>
+        <div class="outcomes">
+          <div class="ogroup"><div class="olabel">Interested</div><div class="obtns">
+            <button class="o-hot" data-o="Hot">Hot lead <span class="key">8</span></button>
+            <button class="o-warm" data-o="Warm">Warm lead <span class="key">9</span></button>
+            <button class="o-answered" data-o="Answered">Answered <span class="key">1</span></button>
+            <button class="o-callback" data-o="Callback">Callback <span class="key">6</span></button>
+          </div></div>
+          <div class="ogroup"><div class="olabel">Didn't reach them</div><div class="obtns">
+            <button class="o-voicemail" data-o="Voicemail">Left voicemail <span class="key">2</span></button>
+            <button class="o-noanswer" data-o="No Answer">No answer <span class="key">3</span></button>
+          </div></div>
+          <div class="ogroup"><div class="olabel">Close out</div><div class="obtns">
+            <button class="o-notint" data-o="Not Interested">Not interested <span class="key">5</span></button>
+            <button class="o-bad" data-o="Bad Number">Bad number <span class="key">4</span></button>
+            <button class="o-dnc" data-o="DNC" style="grid-column:span 2">Do not call — never dial again <span class="key">7</span></button>
+          </div></div>
+        </div>
+        <div class="row" style="margin-top:12px;justify-content:space-between">
+          <label class="check" style="margin:0"><input type="checkbox" id="autoNext" checked> Auto-load the next contact</label>
+          <button class="ghost sm" id="skipBtn">Skip (S)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Call script</h2>
+      <textarea id="script" rows="4" placeholder="Hi, is this {name}? My name is Juan… I'm calling about {address}…"></textarea>
+      <div class="hint" style="margin-top:6px">Type {name} and {address} to fill in each contact's details.</div>
+      <div id="scriptPreview" style="margin-top:10px;white-space:pre-wrap;font-size:15px;line-height:1.6"></div>
+    </div>
+  </div>
+
+  <!-- ============ VIEWS ============ -->
+  <div class="panel" style="min-width:0">
+    <!-- PIPELINE -->
+    <div id="tab-list">
+      <div class="toolbar">
+        <select id="listSel" style="flex:2;min-width:220px;font-weight:600"></select>
+        <button class="primary" id="importBtn">Import file</button>
+        <button id="pasteBtn">Paste list</button>
+        <button id="addBtn">Add contact</button>
+        <input type="file" id="fileIn" accept=".csv,.txt,.tsv,.xlsx,.xls" class="hidden">
+      </div>
+      <div class="toolbar">
+        <input id="search" placeholder="Search this list">
+        <select id="filter" style="flex:0 1 180px">
+          <option value="">All statuses</option><option value="__none">Not called</option>
+          <option>Hot</option><option>Warm</option>
+          <option>Answered</option><option>Voicemail</option><option>No Answer</option>
+          <option>Bad Number</option><option>Not Interested</option><option>Callback</option><option>DNC</option>
+        </select>
+        <button class="ghost" id="exportBtn">Export</button>
+        <button class="ghost" id="resetBtn">Start over</button>
+        <button class="ghost" id="closeListBtn">Close list</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Name &amp; phone</th><th>Address</th><th>Result</th><th>Tries</th><th>Latest note</th></tr></thead>
+          <tbody id="tbody" class="click"></tbody>
+        </table>
+        <div class="empty" id="emptyMsg"></div>
+      </div>
+      <div class="hint">Click a name to see their history. Click anywhere else on a row to call them now.</div>
+    </div>
+
+    <!-- HOT & WARM -->
+    <div id="tab-leads" class="hidden">
+      <div class="toolbar">
+        <select id="leadFilter" style="flex:0 1 190px">
+          <option value="">Hot and warm</option><option value="Hot">Hot only</option><option value="Warm">Warm only</option>
+        </select>
+        <input id="leadSearch" placeholder="Search leads">
+        <button class="ghost" id="leadExportBtn">Export leads</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Lead</th><th>Name</th><th>Phone</th><th>Address</th><th>Marked</th><th>From list</th><th>Last call</th><th>Callback</th><th>Latest note</th><th></th></tr></thead>
+          <tbody id="leadsBody"></tbody>
+        </table>
+        <div class="empty" id="leadsEmpty"></div>
+      </div>
+      <div class="hint">Anyone you mark Hot (8) or Warm (9) lands here. A later Not interested, Bad number or Do not call takes them off.</div>
+    </div>
+
+    <!-- ALL LISTS -->
+    <div id="tab-lists" class="hidden">
+      <div class="toolbar">
+        <label class="check" style="margin:0"><input type="checkbox" id="showArchived"> Show closed lists</label>
+        <button class="primary" id="importBtn2" style="margin-left:auto">Import new list</button>
+        <button id="dncBtn">Import Do Not Call list</button>
+        <input type="file" id="dncIn" accept=".csv,.txt" class="hidden">
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>List</th><th>Imported</th><th>Contacts</th><th>Progress</th><th>Hot / Warm</th><th>Answered</th><th>Voicemail</th><th>Callbacks</th><th>Last worked</th><th></th></tr></thead>
+          <tbody id="listsBody"></tbody>
+        </table>
+        <div class="empty" id="listsEmpty"></div>
+      </div>
+      <div class="hint">Closing or deleting a list never deletes contacts or their call history. Those stay in Contacts.</div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div id="tab-crm" class="hidden">
+      <div class="toolbar">
+        <input id="crmSearch" placeholder="Search everyone: name, phone, address, notes">
+        <select id="crmFilter" style="flex:0 1 210px">
+          <option value="">All contacts</option>
+          <option value="lead">Hot &amp; warm leads</option>
+          <option value="due">Callbacks due now</option>
+          <option value="cb">All scheduled callbacks</option>
+          <option value="never">Never called</option>
+          <option value="Answered">Last: Answered</option>
+          <option value="Voicemail">Last: Voicemail</option>
+          <option value="No Answer">Last: No answer</option>
+          <option value="Not Interested">Last: Not interested</option>
+          <option value="Bad Number">Last: Bad number</option>
+          <option value="DNC">Do not call</option>
+          <option value="optin">Opted in</option>
+        </select>
+      </div>
+      <div class="toolbar">
+        <button class="ghost" id="crmExportBtn">Export contacts</button>
+        <button class="ghost" id="logExportBtn">Export call log</button>
+        <span class="muted" id="crmCount" style="font-size:12.5px;margin-left:auto"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Lists</th><th>Calls</th><th>Last result</th><th>Last call</th><th>Callback</th><th>Opt-in</th></tr></thead>
+          <tbody id="crmBody" class="click"></tbody>
+        </table>
+        <div class="empty" id="crmEmpty"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+
+<!-- ============ SETUP DRAWER ============ -->
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer hidden" id="drawer" aria-label="Setup">
+  <div class="row dhead" style="justify-content:space-between"><h3 style="font-size:20px">Setup</h3><button class="ghost sm" id="drawerClose">Close</button></div>
+
+  <section id="sec-settings">
+    <h3>Calling settings</h3>
+    <label for="dialOrder">Who to dial next in the open list</label>
+    <select id="dialOrder">
+      <option value="new">People I haven't called yet</option>
+      <option value="retry">Not called yet, plus no-answers again</option>
+      <option value="callbacks">Callbacks that are due</option>
+    </select>
+    <label for="maxAttempts">Stop calling someone after this many tries (per list)</label>
+    <input type="number" id="maxAttempts" min="1" max="20" value="10">
+    <label for="leadTz">Your leads' time zone (warns you outside 8 am–9 pm)</label>
+    <select id="leadTz">
+      <option>America/New_York</option><option>America/Chicago</option><option>America/Denver</option>
+      <option>America/Phoenix</option><option>America/Los_Angeles</option><option>America/Mexico_City</option>
+    </select>
+    <label for="tnUrl">TextNow address</label>
+    <input id="tnUrl" value="https://www.textnow.com/messaging">
+  </section>
+
+  <section id="sec-recording">
+    <h3>Recording</h3>
+    <div class="hint" style="margin-top:0">Only plays for contacts marked as opted in.</div>
+    <div class="row" style="margin-top:10px">
+      <button id="recUploadBtn">Choose audio file</button>
+      <button id="recPreviewBtn" disabled>Preview</button>
+      <input type="file" id="recIn" accept="audio/*" class="hidden">
+    </div>
+    <div class="muted" id="recInfo" style="font-size:13px;margin-top:8px">No recording loaded.</div>
+    <label>Send the recording into the call</label>
+    <button class="primary" id="routeBtn">Connect audio</button>
+    <div id="routeOpts" class="hidden">
+      <label for="outDev">Send audio to (TextNow's mic must be set to this)</label>
+      <select id="outDev"></select>
+      <label for="micDev">Your microphone</label>
+      <select id="micDev"></select>
+      <label class="check"><input type="checkbox" id="passthru" checked> Send my voice into the call too</label>
+      <label class="check"><input type="checkbox" id="muteDuring" checked> Mute me while the recording plays</label>
+      <label class="check"><input type="checkbox" id="monitor" checked> Let me hear the recording too</label>
+    </div>
+    <div class="muted" id="routeStatus" style="font-size:12.5px;margin-top:8px"></div>
+    <details>
+      <summary>First-time audio setup</summary>
+      <ol style="font-size:13px;padding-left:18px;margin:8px 0 0;line-height:1.6">
+        <li>Install BlackHole: <code>brew install blackhole-2ch</code></li>
+        <li>In Chrome, on TextNow: lock icon in the address bar → Site settings → Microphone → <b>BlackHole 2ch</b>.</li>
+        <li>Here, click <b>Connect audio</b>. Pick BlackHole 2ch as the output and your headset as the microphone.</li>
+        <li>Keep this page open during calls, and wear headphones so there's no echo.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section id="sec-data">
+    <h3>Backup</h3>
+    <div id="dataInfo" style="font-size:13.5px;margin-top:8px"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="backupBtn">Download backup</button>
+      <button id="restoreBtn">Restore a backup</button>
+      <input type="file" id="restoreIn" accept=".json,application/json" class="hidden">
+    </div>
+    <div class="hint">Your lists live in this Chrome profile on this computer. Download a backup weekly and keep it in Drive or email. Clearing Chrome's site data, or opening the file in another browser, starts empty.</div>
+  </section>
+</aside>
+
+<!-- Import modal -->
+<div class="modal-bg hidden" id="importModal"><div class="modal">
+  <div class="row" style="justify-content:space-between"><h3>Import contacts</h3><button class="ghost sm" id="impCancelX">Close</button></div>
+  <div class="muted" id="impFileInfo" style="margin-top:8px"></div>
+  <div id="impPasteWrap">
+    <label for="impPaste">Paste rows: name, phone, address, notes. Copying straight from a spreadsheet works.</label>
+    <textarea id="impPaste" rows="7"></textarea>
+  </div>
+  <label for="impTarget">Put these contacts in</label>
+  <select id="impTarget"></select>
+  <div id="impNameWrap"><label for="impName">Name the new list</label><input id="impName"></div>
+  <div class="hint">Numbers already in your contacts are linked to that person, so their earlier calls come along.</div>
+  <div class="row" style="margin-top:18px"><button class="primary" id="impGo">Import contacts</button><button class="ghost" id="impCancel">Cancel</button></div>
+</div></div>
+
+<!-- Contact modal -->
+<div class="modal-bg hidden" id="contactModal"><div class="modal" id="contactBody"></div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ================= basics =================
+const $=s=>document.querySelector(s);
+const COLORS={'Hot':'var(--hot)','Warm':'var(--warm)','Answered':'var(--ok)','Voicemail':'var(--vm)','No Answer':'var(--na)','Bad Number':'var(--bad)','Not Interested':'var(--ni)','Callback':'var(--cb)','DNC':'var(--dnc)'};
+const DEF_SETTINGS={dialOrder:'new',maxAttempts:10,leadTz:'America/New_York',tnUrl:'https://www.textnow.com/messaging'};
+const SDB='pd_textnow_crm',ADB='pd_textnow_audio',LEGACY='pd_textnow_v1',LS_FALLBACK='pd_textnow_v2';
+let S=null,phoneIdx=new Map(),dncSet=new Set();
+let cur=null,callStart=null,timerInt=null,tnWin=null,recThisCall=false,tab='list',modalCid=null,pendingImport=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+const isSci=v=>/^\d(\.\d+)?e\+?\d+$/i.test(String(v??'').trim());
+function normPhone(p){
+  let s=String(p??'').trim();if(!s)return null;
+  if(isSci(s)){const m=s.split(/e/i)[0].replace(/\D/g,'');if(m.length<10)return null;s=Math.round(Number(s)).toString()}
+  s=s.replace(/\s*(?:x|ext\.?|extension)\s*\d{1,6}\s*$/i,'');
+  let d=s.replace(/\D/g,'');
+  if(d.length===11&&d.startsWith('1'))d=d.slice(1);
+  return d.length===10&&/^[2-9]/.test(d)?d:null;
+}
+function fmtPhone(d){return d?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:''}
+function fmtDate(ts){return ts?new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''}
+function fmtTime(ts){if(!ts)return'';const d=new Date(ts);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+function pill(s){const k=String(s||'').replace(/ lead$/,'');return s?`<span class="pill" style="--c:${COLORS[k]||'var(--ni)'}">${esc(s)}</span>`:''}
+function modalOpen(){return !$('#drawer').classList.contains('hidden')||!$('#importModal').classList.contains('hidden')||!$('#contactModal').classList.contains('hidden')}
+
+// ================= storage =================
+function openDB(name,store){return new Promise((res,rej)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(store))r.result.createObjectStore(store)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dbPut(name,store,k,v){const d=await openDB(name,store);return new Promise((res,rej)=>{const tx=d.transaction(store,'readwrite');tx.objectStore(store).put(v,k);tx.oncomplete=()=>{d.close();res()};tx.onerror=()=>{d.close();rej(tx.error)}})}
+async function dbGet(name,store,k){const d=await openDB(name,store);return new Promise((res,rej)=>{const r=d.transaction(store).objectStore(store).get(k);r.onsuccess=()=>{d.close();res(r.result)};r.onerror=()=>{d.close();rej(r.error)}})}
+let saveT=null,saveWarned=false;
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,200)}
+async function flush(){
+  clearTimeout(saveT);saveT=null;
+  try{await dbPut(SDB,'kv','state',S)}
+  catch(e){
+    try{localStorage.setItem(LS_FALLBACK,JSON.stringify(S))}
+    catch(e2){if(!saveWarned){saveWarned=true;alert('This browser refused to save your data. Use "Back up everything" now so nothing is lost.')}}
+  }
+}
+window.addEventListener('pagehide',()=>{if(saveT)flush()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT)flush()});
+
+function fresh(){return{v:2,contacts:{},lists:[],activeListId:null,dnc:[],deletedLists:{},script:'',settings:{...DEF_SETTINGS},lastBackup:null,created:Date.now()}}
+function newList(name,source){return{id:uid(),name:name||('List '+new Date().toLocaleDateString()),source:source||'',created:Date.now(),archived:false,lastActive:null,cursor:null,entries:[]}}
+function newContact(r){return{id:uid(),name:r.name||'(no name)',phone:r.phone,address:r.address||'',notes:r.notes||'',consent:false,consentSource:'',dnc:false,created:Date.now(),history:[],nextCallback:null,recordingPlayed:null}}
+function reindex(){phoneIdx=new Map();for(const c of Object.values(S.contacts))phoneIdx.set(c.phone,c.id);dncSet=new Set(S.dnc)}
+
+function migrateLegacy(s){
+  let old=null;try{old=JSON.parse(localStorage.getItem(LEGACY)||'null')}catch(e){}
+  if(!old)return false;
+  s.script=old.script||'';Object.assign(s.settings,old.settings||{});s.dnc=old.dnc||[];
+  if(!old.contacts||!old.contacts.length)return true;
+  const L=newList('My list (from before the update)','migrated');
+  for(const oc of old.contacts){
+    const phone=normPhone(oc.phone);if(!phone)continue;
+    let c=s.contacts[[...Object.values(s.contacts)].find(x=>x.phone===phone)?.id];
+    if(!c){c=newContact({name:oc.name,phone,address:oc.address,notes:oc.notes});s.contacts[c.id]=c}
+    c.consent=!!oc.consent;c.consentSource=oc.consentSource||'';c.recordingPlayed=oc.recordingPlayed||null;
+    if(oc.status==='DNC'||s.dnc.includes(phone))c.dnc=true;
+    c.history=(oc.history||[]).map(h=>({at:h.at,outcome:h.outcome,dur:h.dur||0,listId:L.id,note:''}));
+    if(oc.status==='Callback')c.nextCallback=oc.callback||null;
+    L.entries.push({cid:c.id,status:oc.status||'',attempts:oc.attempts||0,lastCall:oc.lastCall||null,callback:oc.callback||null});
+  }
+  s.lists.push(L);s.activeListId=L.id;
+  return true;
+}
+async function loadState(){
+  let s=null;
+  try{s=await dbGet(SDB,'kv','state')}catch(e){}
+  if(!s){try{const raw=localStorage.getItem(LS_FALLBACK);if(raw)s=JSON.parse(raw)}catch(e){}}
+  if(!s){s=fresh();if(migrateLegacy(s))setTimeout(()=>toast('Your earlier list and results were moved into "All lists"'),600)}
+  s.settings={...DEF_SETTINGS,...(s.settings||{})};
+  if(!s.settings.maxAttempts10){s.settings.maxAttempts=10;s.settings.maxAttempts10=true}
+  s.deletedLists=s.deletedLists||{};s.dnc=s.dnc||[];
+  S=s;reindex();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  await flush();
+}
+
+// ================= model helpers =================
+const C=id=>S.contacts[id];
+const listById=id=>S.lists.find(l=>l.id===id);
+const activeList=()=>listById(S.activeListId)||null;
+const listName=id=>id?(listById(id)?.name||S.deletedLists[id]||'(deleted list)'):'Direct call';
+const isDnc=c=>!!(c&&(c.dnc||dncSet.has(c.phone)));
+const entryStatus=e=>isDnc(C(e.cid))?'DNC':e.status;
+const leadTemp=c=>(c&&c.temp&&!isDnc(c))?c.temp:null;
+const lastCallOf=c=>c.history.length?c.history[c.history.length-1]:null;
+function latestNote(c){for(let i=c.history.length-1;i>=0;i--)if(c.history[i].note)return c.history[i].note;return c.notes||''}
+function membershipCounts(){const m=new Map();for(const l of S.lists)for(const e of l.entries)m.set(e.cid,(m.get(e.cid)||0)+1);return m}
+function listStats(L){const st={total:L.entries.length,called:0};for(const e of L.entries){const s=entryStatus(e);if(s){st.called++;st[s]=(st[s]||0)+1}}return st}
+
+// ================= CSV =================
+function detectDelim(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim()).slice(0,6);
+  let best=',',bc=0;
+  for(const d of [',',';','\t','|']){
+    const counts=lines.map(l=>{let q=false,n=0;for(const ch of l){if(ch==='"')q=!q;else if(!q&&ch===d)n++}return n});
+    const m=counts.length?Math.min(...counts):0;
+    if(m>bc){bc=m;best=d}
+  }
+  return best;
+}
+function parseCSV(text){
+  text=String(text||'').replace(/^﻿/,'');
+  const delim=detectDelim(text);
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===delim){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()!==''));
+}
+function rowsToRecords(rows){
+  const recs=[];let skipped=0;
+  const diag={cols:[],phoneCols:[],nameFrom:'',sci:0,rows:0};
+  if(!rows.length)return{recs,skipped,diag};
+  const width=Math.max(...rows.slice(0,50).map(r=>r.length));
+  const h=rows[0].map(x=>String(x).trim().toLowerCase());
+  const hasHeader=!rows[0].some(x=>normPhone(x))&&h.some(x=>/[a-z]/.test(x));
+  const data=rows.slice(hasHeader?1:0);
+  diag.rows=data.length;diag.cols=hasHeader?rows[0].map(x=>String(x).trim()).filter(Boolean):[];
+  diag.sci=data.filter(r=>r.some(v=>isSci(v)&&!normPhone(v))).length;
+  const sample=data.slice(0,400);
+  const valid=[];for(let k=0;k<width;k++)valid[k]=sample.filter(r=>normPhone(r[k])).length;
+  const phoneHdr=k=>hasHeader&&/phone|mobile|cell|tel|wireless|landline|number|contact ?#|^ph\b|celular|m[oó]vil|n[uú]mero/.test(h[k])&&!/type|status|dnc|carrier|score|count|line|of |verified|date/.test(h[k]);
+  const notPhone=k=>hasHeader&&/apn|parcel|folio|account|\bid\b|zip|postal|mls|case|license|price|value|amount|sq/.test(h[k]);
+  let phoneCols=[];
+  for(let k=0;k<width;k++)if(valid[k]>0&&!notPhone(k)&&(phoneHdr(k)||valid[k]>=Math.max(1,sample.length*0.3)))phoneCols.push(k);
+  phoneCols.sort((a,b)=>(phoneHdr(b)-phoneHdr(a))||a-b);
+  diag.phoneCols=phoneCols.map(k=>hasHeader?String(rows[0][k]).trim():`column ${k+1}`);
+  const find=(re,not)=>h.findIndex(x=>re.test(x)&&!(not&&not.test(x)));
+  let map;
+  if(hasHeader){
+    map={
+      name:find(/^(full ?)?name$|^owner ?(1 )?(full )?name$|^contact ?name$|^owner ?1?$|^seller( name)?$|^lead ?name$|^homeowner|^nombre( completo)?$|^propietario/),
+      first:find(/first ?name|^first$|^nombre$/,/mail/),last:find(/last ?name|^last$|surname|apellido/,/mail|sale|sold/),
+      address:find(/property ?address|site ?address|situs|^address$|^street( address)?$|direcci[oó]n|domicilio/),
+      city:find(/property ?city|site ?city|^city$|^ciudad$/),
+      notes:find(/note|comment|nota/),consent:find(/consent|opt.?in/)
+    };
+    if(map.name<0&&map.first<0)map.name=find(/name/,/first|last|street|company|mail|file|list|agent|county|city/);
+    if(map.address<0)map.address=find(/address|street/,/mail|e-?mail|city|state|zip/);
+  }else{
+    const pc=phoneCols[0]??-1;let nc=-1;
+    for(let k=0;k<width&&nc<0;k++)if(k!==pc&&sample.some(r=>/[a-z]/i.test(r[k]||'')))nc=k;
+    map={name:nc,first:-1,last:-1,address:-1,city:-1,notes:-1,consent:-1};
+    for(let k=nc+1;k<width;k++)if(k!==pc&&!phoneCols.includes(k)&&sample.some(r=>/[a-z]/i.test(r[k]||''))){map.address=k;break}
+  }
+  for(const r of data){
+    const g=k=>k>=0&&r[k]!=null?String(r[k]).trim():'';
+    const phones=[];for(const k of phoneCols){const p=normPhone(g(k));if(p&&!phones.includes(p))phones.push(p)}
+    if(!phones.length){skipped++;continue}
+    let name=g(map.name);
+    if(!name)name=[g(map.first),g(map.last)].filter(Boolean).join(' ');
+    let address=g(map.address);const city=g(map.city);
+    if(city&&address&&!address.toLowerCase().includes(city.toLowerCase()))address+=', '+city;
+    let notes=g(map.notes);
+    if(phones.length>1)notes=[notes,'Other phones: '+phones.slice(1).map(fmtPhone).join(', ')].filter(Boolean).join(' | ');
+    const cv=g(map.consent);
+    const consent=!!cv&&(/^(y|yes|true|1|x|✓|opted ?in|consented)$/i.test(cv)||/\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4}/.test(cv));
+    recs.push({name,phone:phones[0],address,notes,consent,consentRaw:cv});
+  }
+  return{recs,skipped,diag};
+}
+function importProblem(diag){
+  if(!diag.rows)return 'This file looks empty. Check that you picked the right file.';
+  if(diag.sci)return `Excel shortened the phone numbers in ${diag.sci} rows (they look like 5.62E+09), so the real digits are lost. In Excel, select the phone column, choose Format Cells → Number with 0 decimal places, then save as CSV again.`;
+  return `No column with 10-digit US phone numbers was found.`+(diag.cols.length?` Columns in this file: <i>${diag.cols.slice(0,30).map(esc).join(', ')}</i>.`:' The file has no header row.')+` Make sure one column holds phone numbers like (561) 555-0101.`;
+}
+async function readSpreadsheet(f){
+  if(/\.numbers$/i.test(f.name))throw new Error('This is an Apple Numbers file. In Numbers choose File → Export To → CSV, then import that.');
+  const buf=await f.arrayBuffer(),b=new Uint8Array(buf.slice(0,4));
+  const zip=b[0]===0x50&&b[1]===0x4b,ole=b[0]===0xd0&&b[1]===0xcf;
+  if(zip||ole||/\.xlsx?$/i.test(f.name)){
+    await loadXLSX();
+    const wb=XLSX.read(buf,{type:'array'});
+    return XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]],{rawNumbers:true,blankrows:false});
+  }
+  if(b[0]===0xff&&b[1]===0xfe)return new TextDecoder('utf-16le').decode(buf);
+  if(b[0]===0xfe&&b[1]===0xff)return new TextDecoder('utf-16be').decode(buf);
+  let t=new TextDecoder('utf-8').decode(buf);
+  if(t.includes('�'))t=new TextDecoder('windows-1252').decode(buf);
+  return t;
+}
+function loadXLSX(){
+  if(window.XLSX)return Promise.resolve();
+  return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('Couldn’t open the Excel reader (it needs internet). In Excel choose File → Save As → CSV and import that instead.'));document.head.appendChild(sc)});
+}
+function importInto(L,isNew,recs){
+  const inList=new Set(L.entries.map(e=>e.cid));let added=0,linked=0,dupes=0;
+  for(const r of recs){
+    let cid=phoneIdx.get(r.phone),c;
+    if(cid){
+      c=C(cid);if(inList.has(cid)){dupes++;continue}
+      if((!c.name||c.name==='(no name)')&&r.name)c.name=r.name;
+      if(!c.address&&r.address)c.address=r.address;
+      if(r.notes&&!(c.notes||'').includes(r.notes))c.notes=c.notes?c.notes+' | '+r.notes:r.notes;
+      linked++;
+    }else{c=newContact(r);S.contacts[c.id]=c;phoneIdx.set(r.phone,c.id);cid=c.id;added++}
+    if(dncSet.has(r.phone))c.dnc=true;
+    if(r.consent&&!c.consent&&!isDnc(c)){c.consent=true;c.consentSource=`CSV import (${r.consentRaw})`}
+    L.entries.push({cid,status:'',attempts:0,lastCall:null,callback:null});inList.add(cid);
+  }
+  if(isNew&&L.entries.length)S.lists.push(L);
+  if(L.entries.length){S.activeListId=L.id;L.archived=false}
+  save();
+  return{added,linked,dupes};
+}
+
+// ================= import modal =================
+function openImport(mode,text,filename){
+  pendingImport={mode,text:text||''};
+  $('#impPasteWrap').classList.toggle('hidden',mode!=='paste');
+  $('#impPaste').value='';
+  let info='';
+  $('#impGo').disabled=false;
+  if(mode==='file'){
+    const{recs,skipped,diag}=rowsToRecords(parseCSV(text));
+    if(!recs.length){info=`<b>${esc(filename)}</b><div class="warn">${importProblem(diag)}</div>`;$('#impGo').disabled=true}
+    else info=`<b>${esc(filename)}</b>: ${recs.length} contacts found${skipped?`. ${skipped} rows have no valid phone and will be skipped`:''}.<div class="hint" style="margin-top:4px">Phone numbers read from: ${diag.phoneCols.map(esc).join(', ')}${diag.phoneCols.length>1?' (first valid number per row is dialed, the rest go in notes)':''}</div>`+(diag.sci?`<div class="warn">${diag.sci} rows have phone numbers Excel shortened (like 5.62E+09) and were skipped.</div>`:'');
+  }
+  $('#impFileInfo').innerHTML=info;
+  const open=S.lists.filter(l=>!l.archived);
+  $('#impTarget').innerHTML=`<option value="__new">A new list</option>`+open.map(l=>`<option value="${l.id}">Add to “${esc(l.name)}”</option>`).join('');
+  $('#impTarget').value='__new';
+  $('#impName').value=(filename?filename.replace(/\.(csv|txt|tsv|xlsx?)$/i,''):'Pasted list')+' · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  $('#impNameWrap').classList.remove('hidden');
+  $('#importModal').classList.remove('hidden');
+  (mode==='paste'?$('#impPaste'):$('#impName')).focus();
+}
+function closeImport(){$('#importModal').classList.add('hidden');pendingImport=null}
+function runImport(){
+  if(!pendingImport)return;
+  const text=pendingImport.mode==='paste'?$('#impPaste').value:pendingImport.text;
+  const{recs,skipped,diag}=rowsToRecords(parseCSV(text));
+  if(!recs.length){$('#impFileInfo').innerHTML=`<div class="warn">${importProblem(diag)}</div>`;return}
+  const tgt=$('#impTarget').value;let L,isNew=false;
+  if(tgt==='__new'){L=newList($('#impName').value.trim(),pendingImport.mode==='file'?'CSV':'paste');isNew=true}else L=listById(tgt);
+  const r=importInto(L,isNew,recs);
+  closeImport();endCurrent();setTab('list');
+  toast(`${L.name}: ${r.added} new contacts`+(r.linked?` · ${r.linked} already known (history kept)`:'')+(r.dupes?` · ${r.dupes} duplicates skipped`:'')+(skipped?` · ${skipped} invalid numbers skipped`:''));
+}
+
+// ================= dialing =================
+function eligible(e){
+  const c=C(e.cid);if(!c||isDnc(c))return false;
+  const s=S.settings;
+  if(e.status==='Bad Number')return false;
+  if(s.dialOrder!=='callbacks'&&e.attempts>=s.maxAttempts)return false;
+  if(s.dialOrder==='new')return !e.status;
+  if(s.dialOrder==='retry')return !e.status||e.status==='No Answer';
+  if(s.dialOrder==='callbacks')return e.status==='Callback'&&(!e.callback||new Date(e.callback)<=new Date());
+  return false;
+}
+function nextEntry(L,afterCid,inclusive){
+  const n=L.entries.length;if(!n)return null;
+  let start=0;
+  if(afterCid){const i=L.entries.findIndex(e=>e.cid===afterCid);if(i>=0)start=inclusive?i:i+1}
+  for(let k=0;k<n;k++){const e=L.entries[(start+k)%n];if(!inclusive&&e.cid===afterCid)continue;if(eligible(e))return e}
+  return null;
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok;
+  }
+}
+function openTextNow(){
+  const url=S.settings.tnUrl||DEF_SETTINGS.tnUrl;
+  try{if(tnWin&&!tnWin.closed)tnWin.focus();else tnWin=window.open(url,'textnow_dialer')}catch(e){tnWin=window.open(url,'textnow_dialer')}
+}
+function checkHours(){
+  const w=$('#hoursWarn');
+  try{
+    const h=Number(new Intl.DateTimeFormat('en-US',{hour:'numeric',hour12:false,timeZone:S.settings.leadTz}).format(new Date()))%24;
+    if(h<8||h>=21){w.textContent=`It's ${h}:00 in ${S.settings.leadTz.split('/')[1].replace('_',' ')} — outside the 8 am–9 pm window the TCPA allows for calls.`;w.classList.remove('hidden');return false}
+  }catch(e){}
+  w.classList.add('hidden');return true;
+}
+function renderCard(){
+  if(!cur)return;
+  const c=C(cur.cid);if(!c)return endCurrent();
+  const L=listById(cur.listId),e=L?.entries.find(x=>x.cid===c.id);
+  $('#cName').textContent=c.name;
+  $('#cPhone').textContent=fmtPhone(c.phone);
+  $('#cMeta').innerHTML=[
+    `<span class="tag" style="margin:0">${esc(listName(cur.listId))}</span>`+(leadTemp(c)?' '+pill(leadTemp(c)):''),
+    c.address&&esc(c.address),
+    e&&e.attempts?`${e.attempts} tr${e.attempts>1?'ies':'y'} in this list`:'',
+    (e?.callback||c.nextCallback)&&`Callback: ${fmtTime(e?.callback||c.nextCallback)}`,
+    c.notes&&`<i>${esc(c.notes)}</i>`
+  ].filter(Boolean).join(' · ');
+  const hs=c.history.slice(-4).reverse();
+  if(!hs.length)$('#cHist').innerHTML='<span class="muted">First call to this number.</span>';
+  else{
+    const lo=lastCallOf(c).outcome;
+    $('#cHist').innerHTML=`<div class="muted"><b>Called ${c.history.length} time${c.history.length>1?'s':''} before</b>${lo==='Bad Number'?' · <span style="color:var(--bad)">last marked bad number</span>':''}</div>`+
+      hs.map(h=>`<div>${fmtTime(h.at)} ${pill(h.outcome)} <span class="muted">${esc(listName(h.listId))}</span>${h.note?` — ${esc(h.note)}`:''}</div>`).join('');
+  }
+  renderConsent(c);
+}
+async function loadEntry(cid,listId){
+  const c=C(cid);if(!c)return;
+  if(isDnc(c))return toast('This contact is marked Do Not Call');
+  stopRecording();
+  cur={cid,listId:listId||null};recThisCall=false;
+  const L=listById(listId);if(L){L.cursor=cid;L.lastActive=Date.now()}
+  $('#currentCard').classList.remove('hidden');
+  $('#cNotes').value='';
+  $('#cbWrap').classList.add('hidden');$('#cbWhen').value='';
+  renderCard();renderScript();
+  const ok=await copyText(c.phone);
+  openTextNow();
+  callStart=Date.now();clearInterval(timerInt);
+  timerInt=setInterval(()=>{const s=Math.floor((Date.now()-callStart)/1000);$('#cTimer').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
+  toast(ok?`Copied ${fmtPhone(c.phone)} — paste into TextNow (⌘V) and press Call`:'Copy failed — type the number shown');
+  save();render();
+}
+async function dialNext(){
+  const L=activeList();
+  if(!L)return toast('Open a list first: import a CSV or pick one in "All lists"');
+  if(!checkHours()&&!confirm('Outside calling hours for your leads. Dial anyway?'))return;
+  let e;
+  if(cur&&cur.listId===L.id)e=nextEntry(L,cur.cid,false);
+  else{const ce=L.entries.find(x=>x.cid===L.cursor);e=nextEntry(L,L.cursor,!!(ce&&!ce.status))}
+  if(!e){toast('Nobody left in this list for the current dial setting');endCurrent();return}
+  loadEntry(e.cid,L.id);
+}
+function endCurrent(){stopRecording();cur=null;clearInterval(timerInt);$('#currentCard').classList.add('hidden');render()}
+function record(outcome){
+  if(!cur)return;
+  const c=C(cur.cid);if(!c)return;
+  if(outcome==='Callback'&&$('#cbWrap').classList.contains('hidden')){
+    $('#cbWrap').classList.remove('hidden');$('#cbWhen').focus();toast('Pick a callback time, then press Callback again');return;
+  }
+  stopRecording();
+  const L=listById(cur.listId),e=L?.entries.find(x=>x.cid===c.id);
+  const at=Date.now(),dur=callStart?Math.round((at-callStart)/1000):0;
+  const cb=outcome==='Callback'?($('#cbWhen').value||null):null;
+  c.history.push({at,outcome,dur,listId:cur.listId,note:$('#cNotes').value.trim(),rec:recThisCall||undefined});
+  c.nextCallback=cb;
+  if(outcome==='Hot'||outcome==='Warm'){c.temp=outcome;c.tempAt=at;c.tempListId=cur.listId;toast(`${c.name} added to ${outcome} leads`)}
+  else if(['Not Interested','Bad Number','DNC'].includes(outcome))c.temp=null;
+  if(e){e.status=outcome;e.attempts=(e.attempts||0)+1;e.lastCall=at;e.callback=cb}
+  if(L)L.lastActive=at;
+  if(outcome==='DNC'){
+    c.dnc=true;if(!dncSet.has(c.phone)){dncSet.add(c.phone);S.dnc.push(c.phone)}
+    c.consent=false;c.consentSource='Revoked: asked not to be called '+new Date().toLocaleDateString();c.nextCallback=null;
+  }
+  save();
+  if($('#autoNext').checked&&L){
+    const n=nextEntry(L,c.id,false);
+    if(n)loadEntry(n.cid,L.id);else{toast('List finished for the current dial setting');endCurrent()}
+  }else endCurrent();
+}
+
+// ================= consent =================
+function renderConsent(c){
+  const row=$('#consentRow');
+  if(isDnc(c))row.innerHTML=`<span class="pill" style="--c:var(--dnc)">Do not call</span>`;
+  else if(c.consent)row.innerHTML=`<span class="pill" style="--c:var(--ok)">Opted in</span><span class="muted" style="font-size:12px">${esc(c.consentSource||'')}</span><button data-act="off" class="sm" style="margin-left:auto">Remove consent</button>`;
+  else row.innerHTML=`<span class="pill" style="--c:var(--ni)">No consent on file</span><button data-act="on" class="sm" style="margin-left:auto">Mark opted in…</button>`;
+  $('#playWrap').classList.toggle('hidden',!(c.consent&&!isDnc(c)));
+}
+function setConsent(c,on){
+  if(on){
+    if(isDnc(c)){toast('This contact asked not to be called');return false}
+    const src=prompt('How and when did this contact give written consent to receive recorded messages?\n(e.g. "Signed reminder opt-in form 3/12/2026")');
+    if(!src||!src.trim()){toast('Not marked — a consent source is required');return false}
+    c.consent=true;c.consentSource=src.trim();
+  }else{
+    if(cur&&cur.cid===c.id)stopRecording();
+    c.consent=false;c.consentSource='Removed '+new Date().toLocaleDateString();
+  }
+  save();return true;
+}
+$('#consentRow').addEventListener('click',e=>{
+  const b=e.target.closest('button');const c=cur&&C(cur.cid);if(!b||!c)return;
+  if(setConsent(c,b.dataset.act==='on')){renderConsent(c);render()}
+});
+
+// ================= recording / audio =================
+let actx=null,dest=null,outEl=null,micStream=null,micSrc=null,micGain=null,recBuffer=null,recName='',routed=false,playing=null,previewSrc=null,progInt=null;
+function ensureCtx(){if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();dest=actx.createMediaStreamDestination();micGain=actx.createGain();micGain.connect(dest)}return actx}
+async function loadRecording(blob,name){
+  ensureCtx();
+  try{recBuffer=await actx.decodeAudioData(await blob.arrayBuffer());recName=name}
+  catch(e){recBuffer=null;toast('Could not read that audio file — try WAV or MP3')}
+  updateRecInfo();
+}
+function updateRecInfo(){$('#recInfo').textContent=recBuffer?`${recName} · ${Math.round(recBuffer.duration)}s`:'No recording loaded.';$('#recPreviewBtn').disabled=!recBuffer}
+function setRouteStatus(msg,warn){const s=$('#routeStatus');s.textContent=msg;s.style.color=warn?'var(--bad)':''}
+async function connectAudio(){
+  ensureCtx();await actx.resume();
+  try{const tmp=await navigator.mediaDevices.getUserMedia({audio:true});tmp.getTracks().forEach(t=>t.stop())}
+  catch(e){return setRouteStatus('Microphone permission is needed so the dialer can see your audio devices.',true)}
+  const devs=await navigator.mediaDevices.enumerateDevices();
+  const outs=devs.filter(d=>d.kind==='audiooutput'),ins=devs.filter(d=>d.kind==='audioinput'&&!/blackhole/i.test(d.label));
+  const opt=d=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Device')}</option>`;
+  $('#outDev').innerHTML=outs.map(opt).join('');$('#micDev').innerHTML=ins.map(opt).join('');
+  const bh=outs.find(d=>/blackhole/i.test(d.label));
+  const so=S.settings.outDev,sm=S.settings.micDev;
+  $('#outDev').value=outs.some(d=>d.deviceId===so)?so:(bh?bh.deviceId:outs[0]?.deviceId||'');
+  if(ins.some(d=>d.deviceId===sm))$('#micDev').value=sm;
+  ['passthru','muteDuring','monitor'].forEach(k=>{if(typeof S.settings[k]==='boolean')$('#'+k).checked=S.settings[k]});
+  $('#routeOpts').classList.remove('hidden');
+  if(!bh)setRouteStatus('BlackHole 2ch not found — install it (see setup) and reload this page.',true);
+  await applyRouting();
+}
+async function applyRouting(){
+  ensureCtx();
+  Object.assign(S.settings,{outDev:$('#outDev').value,micDev:$('#micDev').value,passthru:$('#passthru').checked,muteDuring:$('#muteDuring').checked,monitor:$('#monitor').checked});save();
+  if(!outEl){outEl=new Audio();outEl.srcObject=dest.stream}
+  if(typeof outEl.setSinkId!=='function'){routed=false;return setRouteStatus('This browser can’t pick an output device — use Chrome.',true)}
+  try{await outEl.setSinkId($('#outDev').value);await outEl.play()}
+  catch(e){routed=false;return setRouteStatus('Could not send audio to that device: '+e.message,true)}
+  if(micSrc){micSrc.disconnect();micSrc=null}
+  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+  let micErr='';
+  if($('#passthru').checked){
+    try{
+      const id=$('#micDev').value;
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      micSrc=actx.createMediaStreamSource(micStream);micSrc.connect(micGain);
+    }catch(e){micErr=e.message||'unknown error'}
+  }
+  routed=true;
+  const outLabel=$('#outDev').selectedOptions[0]?.textContent||'output';
+  if(micErr)setRouteStatus('Recording is routed, but your microphone couldn’t open: '+micErr,true);
+  else if(!/blackhole/i.test(outLabel))setRouteStatus(`Sending to "${outLabel}" — pick BlackHole 2ch so TextNow hears it.`,true);
+  else setRouteStatus(`Connected → ${outLabel}${$('#passthru').checked?' · your mic is live in the call':''}`);
+}
+function playRecording(){
+  const c=cur&&C(cur.cid);if(!c)return;
+  if(!c.consent||isDnc(c))return toast('Recording only plays for contacts marked as opted in');
+  if(!recBuffer)return toast('Load a recording first (Recording panel)');
+  if(!routed)return toast('Click "Connect audio" in the Recording panel first');
+  stopRecording();stopPreview();actx.resume();
+  const src=actx.createBufferSource();src.buffer=recBuffer;
+  const g=actx.createGain();src.connect(g);g.connect(dest);
+  if($('#monitor').checked)g.connect(actx.destination);
+  if($('#muteDuring').checked)micGain.gain.value=0;
+  src.onended=()=>{if(playing&&playing.src===src)finishPlay()};
+  src.start();playing={src,g,t0:actx.currentTime};
+  c.recordingPlayed=Date.now();recThisCall=true;save();
+  $('#playBtn').classList.add('hidden');$('#stopBtn').classList.remove('hidden');
+  progInt=setInterval(()=>{if(!playing)return;const t=actx.currentTime-playing.t0;$('#playProg').textContent=`${Math.floor(t)}s / ${Math.round(recBuffer.duration)}s`},250);
+}
+function finishPlay(){
+  if(playing){try{playing.g.disconnect()}catch(e){}}
+  playing=null;if(micGain)micGain.gain.value=1;clearInterval(progInt);
+  $('#playProg').textContent='';$('#playBtn').classList.remove('hidden');$('#stopBtn').classList.add('hidden');
+}
+function stopRecording(){if(playing){const s=playing.src;s.onended=null;try{s.stop()}catch(e){}finishPlay()}}
+function stopPreview(){if(previewSrc){try{previewSrc.stop()}catch(e){}previewSrc=null;$('#recPreviewBtn').textContent='Preview'}}
+function togglePreview(){
+  if(previewSrc)return stopPreview();
+  if(!recBuffer)return;ensureCtx();actx.resume();
+  previewSrc=actx.createBufferSource();previewSrc.buffer=recBuffer;previewSrc.connect(actx.destination);
+  previewSrc.onended=()=>{previewSrc=null;$('#recPreviewBtn').textContent='Preview'};
+  previewSrc.start();$('#recPreviewBtn').textContent='Stop preview';
+}
+
+// ================= contact detail =================
+function openContact(cid){modalCid=cid;renderContactModal();$('#contactModal').classList.remove('hidden')}
+function closeContact(){$('#contactModal').classList.add('hidden');modalCid=null;render();if(cur)renderCard()}
+function renderContactModal(){
+  const c=C(modalCid);if(!c)return closeContact();
+  const mem=S.lists.map(l=>({l,e:l.entries.find(e=>e.cid===c.id)})).filter(x=>x.e);
+  const dnc=isDnc(c);
+  const hist=c.history.slice().reverse();
+  $('#contactBody').innerHTML=`
+  <div class="row" style="justify-content:space-between"><h3>${esc(c.name)}</h3><button class="ghost sm" data-act="close">Close</button></div>
+  <div style="font-size:20px;font-variant-numeric:tabular-nums;margin:2px 0 6px">${fmtPhone(c.phone)}</div>
+  <div class="row">
+    ${leadTemp(c)?pill(leadTemp(c)+' lead'):''}
+    ${dnc?'<span class="pill" style="--c:var(--dnc)">Do not call</span>':''}
+    ${c.consent?`<span class="pill" style="--c:var(--ok)">Opted in</span><span class="muted" style="font-size:12px">${esc(c.consentSource)}</span>`:'<span class="pill" style="--c:var(--ni)">No consent on file</span>'}
+    ${c.nextCallback&&!dnc?`<span class="pill" style="--c:${COLORS.Callback}">Callback ${esc(fmtTime(c.nextCallback))}</span>`:''}
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="primary" data-act="call" ${dnc?'disabled':''}>Call now</button>
+    ${c.consent?'<button data-act="consentOff">Remove consent</button>':`<button data-act="consentOn" ${dnc?'disabled':''}>Mark opted in…</button>`}
+    ${dnc?'<button data-act="undnc">Remove from Do Not Call…</button>':'<button data-act="dnc">Mark Do Not Call</button>'}
+    ${c.nextCallback?'<button data-act="clearcb">Clear callback</button>':''}
+    <button class="danger" data-act="delete" style="margin-left:auto">Delete contact</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <span class="muted" style="font-size:12px">Lead:</span>
+    <button class="sm" data-act="lead" data-t="Hot" ${dnc||c.temp==='Hot'?'disabled':''}>Mark Hot</button>
+    <button class="sm" data-act="lead" data-t="Warm" ${dnc||c.temp==='Warm'?'disabled':''}>Mark Warm</button>
+    ${c.temp?'<button class="sm" data-act="lead" data-t="">Remove from leads</button>':''}
+  </div>
+  <div class="grid2">
+    <div><label>Name</label><input data-f="name" value="${esc(c.name)}"></div>
+    <div><label>Address</label><input data-f="address" value="${esc(c.address)}"></div>
+  </div>
+  <label>Contact notes (kept on the contact, shown on every call)</label>
+  <textarea data-f="notes" rows="2">${esc(c.notes)}</textarea>
+  <h4>Lists (${mem.length})</h4>
+  ${mem.length?`<table><thead><tr><th>List</th><th>Status there</th><th>Tries</th><th>Last call</th></tr></thead><tbody>${mem.map(({l,e})=>`<tr><td>${esc(l.name)}${l.archived?'<span class="tag">closed</span>':''}${l.id===S.activeListId?'<span class="tag">open</span>':''}</td><td>${pill(entryStatus(e))}</td><td>${e.attempts||''}</td><td class="muted">${fmtTime(e.lastCall)}</td></tr>`).join('')}</tbody></table>`:'<div class="muted">Not in any list.</div>'}
+  <h4>Call history (${hist.length})</h4>
+  ${hist.length?`<table><thead><tr><th>When</th><th>Outcome</th><th>List</th><th>Length</th><th>Note</th></tr></thead><tbody>${hist.map(h=>`<tr><td style="white-space:nowrap">${fmtTime(h.at)}</td><td>${pill(h.outcome)}${h.rec?'<span class="tag">recording</span>':''}</td><td class="muted">${esc(listName(h.listId))}</td><td class="muted">${h.dur?Math.floor(h.dur/60)+':'+String(h.dur%60).padStart(2,'0'):''}</td><td>${esc(h.note||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="muted">No calls yet.</div>'}
+  <div class="muted" style="font-size:12px;margin-top:10px">In your contacts since ${fmtDate(c.created)}</div>`;
+}
+$('#contactBody').addEventListener('input',e=>{
+  const f=e.target.dataset.f;const c=C(modalCid);if(!f||!c)return;
+  c[f]=e.target.value;save();
+});
+$('#contactBody').addEventListener('click',e=>{
+  const b=e.target.closest('button');const c=C(modalCid);if(!b||!c)return;
+  const a=b.dataset.act;
+  if(a==='close')return closeContact();
+  if(a==='call'){closeContact();return callContact(c.id)}
+  if(a==='lead'){setLead(c,b.dataset.t);return renderContactModal()}
+  if(a==='consentOn'||a==='consentOff'){setConsent(c,a==='consentOn');if(cur&&cur.cid===c.id)renderConsent(c);return renderContactModal()}
+  if(a==='dnc'){
+    if(!confirm(`Mark ${c.name} as Do Not Call? They won't be dialed from any list.`))return;
+    c.dnc=true;if(!dncSet.has(c.phone)){dncSet.add(c.phone);S.dnc.push(c.phone)}
+    c.consent=false;c.consentSource='Revoked: Do Not Call '+new Date().toLocaleDateString();c.nextCallback=null;c.temp=null;
+    if(cur&&cur.cid===c.id)endCurrent();
+    save();return renderContactModal();
+  }
+  if(a==='undnc'){
+    if(!confirm('Only remove someone from Do Not Call if they asked you to call them again. Continue?'))return;
+    c.dnc=false;dncSet.delete(c.phone);S.dnc=S.dnc.filter(p=>p!==c.phone);
+    for(const l of S.lists)for(const en of l.entries)if(en.cid===c.id&&en.status==='DNC')en.status='';
+    save();return renderContactModal();
+  }
+  if(a==='clearcb'){c.nextCallback=null;for(const l of S.lists)for(const en of l.entries)if(en.cid===c.id)en.callback=null;save();return renderContactModal()}
+  if(a==='delete'){
+    if(!confirm(`Delete ${c.name} and all ${c.history.length} logged calls? This removes them from every list and can't be undone.`))return;
+    if(cur&&cur.cid===c.id)endCurrent();
+    for(const l of S.lists)l.entries=l.entries.filter(en=>en.cid!==c.id);
+    delete S.contacts[c.id];phoneIdx.delete(c.phone);
+    save();closeContact();toast('Contact deleted');
+  }
+});
+
+// ================= leads =================
+function callContact(cid){
+  const c=C(cid);if(!c)return;
+  const L=activeList();let lid=null;
+  if(L&&L.entries.some(x=>x.cid===cid))lid=L.id;
+  else{const m=S.lists.filter(l=>l.entries.some(x=>x.cid===cid)).sort((a,b)=>(b.lastActive||b.created)-(a.lastActive||a.created))[0];if(m)lid=m.id}
+  loadEntry(cid,lid);
+}
+function setLead(c,t){
+  if(t&&isDnc(c))return toast('This contact is marked Do Not Call');
+  c.temp=t||null;if(t){c.tempAt=Date.now()}
+  save();render();if(cur&&cur.cid===c.id)renderCard();
+}
+function leadsFiltered(){
+  const f=$('#leadFilter').value,q=$('#leadSearch').value.trim().toLowerCase();
+  return Object.values(S.contacts).filter(c=>{
+    const t=leadTemp(c);if(!t)return false;if(f&&t!==f)return false;
+    if(q&&!(c.name+' '+c.phone+' '+fmtPhone(c.phone)+' '+c.address+' '+c.notes+' '+c.history.map(h=>h.note||'').join(' ')).toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>(a.temp===b.temp?0:a.temp==='Hot'?-1:1)||((b.tempAt||0)-(a.tempAt||0)));
+}
+function renderLeadsTab(){
+  const arr=leadsFiltered();
+  $('#leadsBody').innerHTML=arr.map(c=>{const lc=lastCallOf(c);return`<tr>
+    <td>${pill(c.temp)}</td>
+    <td><a href="#" class="link" data-open="${c.id}">${esc(c.name)}</a></td>
+    <td>${fmtPhone(c.phone)}</td><td class="addr">${esc(c.address)}</td>
+    <td class="muted">${fmtTime(c.tempAt)}</td>
+    <td class="muted">${c.tempListId!==undefined?esc(listName(c.tempListId)):''}</td>
+    <td class="muted" style="white-space:nowrap">${lc?fmtTime(lc.at)+' · '+esc(lc.outcome):''}</td>
+    <td style="white-space:nowrap">${c.nextCallback?fmtTime(c.nextCallback):''}</td>
+    <td class="note">${esc(latestNote(c).slice(0,120))}</td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:4px">
+      <button class="sm primary" data-act="call" data-cid="${c.id}">Call</button>
+      ${c.temp==='Hot'?`<button class="sm" data-act="lead" data-t="Warm" data-cid="${c.id}">→ Warm</button>`:`<button class="sm" data-act="lead" data-t="Hot" data-cid="${c.id}">→ Hot</button>`}
+      <button class="sm" data-act="lead" data-t="" data-cid="${c.id}" title="Remove from Hot & Warm leads">Remove</button>
+    </div></td></tr>`}).join('');
+  const all=Object.values(S.contacts).filter(leadTemp).length;
+  $('#leadsEmpty').textContent=all?(arr.length?'':'No leads match.'):'No hot or warm leads yet. On a call, press 8 for Hot or 9 for Warm.';
+}
+function renderLeadsCount(){
+  let h=0,w=0;for(const c of Object.values(S.contacts)){const t=leadTemp(c);if(t==='Hot')h++;else if(t==='Warm')w++}
+  const el=$('#leadsCnt');el.textContent=h+w;el.title=`${h} hot · ${w} warm`;el.classList.toggle('hidden',!(h+w));
+}
+function exportLeads(){
+  const cols=['lead','name','phone','address','marked','from_list','last_call','last_outcome','next_callback','total_calls','contact_notes','latest_note'];
+  const rows=leadsFiltered().map(c=>{const lc=lastCallOf(c);return[c.temp,c.name,fmtPhone(c.phone),c.address,c.tempAt?new Date(c.tempAt).toLocaleString():'',c.tempListId!==undefined?listName(c.tempListId):'',lc?new Date(lc.at).toLocaleString():'',lc?.outcome||'',c.nextCallback||'',c.history.length,c.notes,latestNote(c)].map(q).join(',')});
+  if(!rows.length)return toast('No leads to export');
+  download(`hot_warm_leads_${dstamp()}.csv`,[cols.join(',')].concat(rows).join('\n'),'text/csv');
+}
+
+// ================= render =================
+function renderScript(){
+  const c=cur&&C(cur.cid);const t=S.script||'';
+  $('#scriptPreview').textContent=c&&t?t.replaceAll('{name}',c.name.split(' ')[0]).replaceAll('{address}',c.address||'the property'):'';
+}
+function renderStats(){
+  const L=activeList();const today=new Date().toDateString();
+  let dialsToday=0;for(const c of Object.values(S.contacts))for(const h of c.history)if(new Date(h.at).toDateString()===today)dialsToday++;
+  let html='';
+  if(L){
+    const st=listStats(L);
+    html+=`<span><b>${st.total-st.called}</b> of ${st.total} left to call</span>`;
+    html+=[['Hot','hot'],['Warm','warm'],['Answered','answered'],['Callback','callbacks'],['Voicemail','voicemails'],['No Answer','no answer']].filter(([k],i)=>i<2||st[k]).map(([k,l])=>`<span><b style="color:${COLORS[k]}">${st[k]||0}</b> ${l}</span>`).join('');
+  }else html+='<span>No list open</span>';
+  html+=`<span><b>${dialsToday}</b> dials today</span><span><b>${Object.keys(S.contacts).length}</b> contacts saved</span>`;
+  $('#stats').innerHTML=html;
+  // resume hint
+  let hint='';
+  if(L&&!cur){
+    const ce=L.entries.find(x=>x.cid===L.cursor);
+    const n=L.cursor?nextEntry(L,L.cursor,!!(ce&&!ce.status)):nextEntry(L,null,true);
+    hint=n?`${L.cursor?'Resumes':'Starts'} at #${L.entries.indexOf(n)+1} ${esc(C(n.cid)?.name||'')} in “${esc(L.name)}”`:`Nobody left in “${esc(L.name)}” for the current dial setting.`;
+  }
+  $('#resumeInfo').innerHTML=hint;
+}
+function renderListSel(){
+  const open=S.lists.filter(l=>!l.archived||l.id===S.activeListId);
+  $('#listSel').innerHTML=`<option value="">${S.lists.length?'— Choose a list to work —':'— No lists yet —'}</option>`+
+    open.map(l=>{const st=listStats(l);return`<option value="${l.id}">${esc(l.name)} · ${st.called}/${st.total} called</option>`}).join('');
+  $('#listSel').value=S.activeListId||'';
+}
+function renderListTab(){
+  renderListSel();
+  const L=activeList(),tb=$('#tbody'),em=$('#emptyMsg');
+  ['exportBtn','resetBtn','closeListBtn'].forEach(id=>$('#'+id).disabled=!L);
+  if(!L){
+    tb.innerHTML='';em.classList.remove('hidden');
+    em.innerHTML=S.lists.length?'No list open in your Pipeline. Pick one above or in <b>All lists</b>, or import a new CSV.':'No contacts yet. Import a CSV with columns like <b>name, phone, address, notes</b> (a header row is detected automatically).';
+    return;
+  }
+  const q=$('#search').value.trim().toLowerCase(),f=$('#filter').value;
+  let html='';
+  L.entries.forEach((e,i)=>{
+    const c=C(e.cid);if(!c)return;const st=entryStatus(e);
+    if(f==='__none'&&st)return;
+    if(f&&f!=='__none'&&st!==f)return;
+    const note=latestNote(c);
+    if(q&&!(c.name+' '+c.phone+' '+fmtPhone(c.phone)+' '+c.address+' '+note).toLowerCase().includes(q))return;
+    html+=`<tr data-cid="${c.id}" class="${cur&&c.id===cur.cid?'active':''}"><td class="muted">${i+1}</td><td><a href="#" class="link" data-open="${c.id}">${esc(c.name)}</a>${c.consent&&!isDnc(c)?'<span class="tag" style="color:var(--ok)" title="Opted in to recorded messages">opted in</span>':''}${c.history.length>e.attempts?'<span class="tag" title="Called from other lists too">history</span>':''}<div class="muted" style="font-size:12.5px">${fmtPhone(c.phone)}</div></td><td class="addr">${esc(c.address)}</td><td>${pill(st)}<div class="muted" style="font-size:12px;margin-top:2px">${e.callback&&st==='Callback'?'Call back '+fmtTime(e.callback):fmtTime(e.lastCall)}</div></td><td>${e.attempts||''}</td><td class="note">${esc(note.slice(0,120))}</td></tr>`;
+  });
+  tb.innerHTML=html;
+  em.classList.toggle('hidden',!!L.entries.length);em.textContent='This list is empty.';
+}
+function renderListsTab(){
+  const show=$('#showArchived').checked;
+  const ls=S.lists.filter(l=>show||!l.archived).sort((a,b)=>(b.lastActive||b.created)-(a.lastActive||a.created));
+  $('#listsBody').innerHTML=ls.map(l=>{
+    const st=listStats(l),pct=st.total?Math.round(st.called/st.total*100):0;
+    return`<tr><td><b>${esc(l.name)}</b>${l.id===S.activeListId?'<span class="tag" style="color:var(--accent)">open</span>':''}${l.archived?'<span class="tag">closed</span>':''}</td>
+    <td class="muted" style="white-space:nowrap">${fmtDate(l.created)}</td><td>${st.total}</td>
+    <td style="min-width:110px">${st.called}/${st.total} · ${pct}%<div class="prog"><i style="width:${pct}%"></i></div></td>
+    <td><b style="color:${COLORS.Hot}">${st.Hot||0}</b> / <b style="color:${COLORS.Warm}">${st.Warm||0}</b></td><td>${st.Answered||0}</td><td>${st.Voicemail||0}</td><td>${st.Callback||0}</td>
+    <td class="muted" style="white-space:nowrap">${fmtTime(l.lastActive)||'—'}</td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:4px">
+      <button class="sm primary" data-act="open" data-id="${l.id}">${l.lastActive?'Resume':'Open'}</button>
+      <button class="sm" data-act="rename" data-id="${l.id}">Rename</button>
+      <button class="sm" data-act="export" data-id="${l.id}">Export</button>
+      <button class="sm" data-act="archive" data-id="${l.id}">${l.archived?'Reopen':'Close'}</button>
+      <button class="sm danger" data-act="delete" data-id="${l.id}">Delete</button>
+    </div></td></tr>`}).join('');
+  $('#listsEmpty').textContent=ls.length?'':(S.lists.length?'All your lists are closed. Tick "Show closed lists".':'No lists yet. Import a CSV to create your first one.');
+}
+function crmFiltered(){
+  const q=$('#crmSearch').value.trim().toLowerCase(),f=$('#crmFilter').value,now=new Date();
+  let arr=Object.values(S.contacts).filter(c=>{
+    const lc=lastCallOf(c);
+    if(f==='due'&&!(c.nextCallback&&!isDnc(c)&&new Date(c.nextCallback)<=now))return false;
+    if(f==='cb'&&!(c.nextCallback&&!isDnc(c)))return false;
+    if(f==='never'&&c.history.length)return false;
+    if(f==='optin'&&!(c.consent&&!isDnc(c)))return false;
+    if(f==='DNC'&&!isDnc(c))return false;
+    if(f==='lead'&&!leadTemp(c))return false;
+    if(['Answered','Voicemail','No Answer','Not Interested','Bad Number'].includes(f)&&lc?.outcome!==f)return false;
+    if(q&&!(c.name+' '+c.phone+' '+fmtPhone(c.phone)+' '+c.address+' '+c.notes+' '+c.history.map(h=>h.note||'').join(' ')).toLowerCase().includes(q))return false;
+    return true;
+  });
+  if(f==='due'||f==='cb')arr.sort((a,b)=>new Date(a.nextCallback)-new Date(b.nextCallback));
+  else arr.sort((a,b)=>((lastCallOf(b)?.at||0)-(lastCallOf(a)?.at||0))||a.name.localeCompare(b.name));
+  return arr;
+}
+function renderCrmTab(){
+  const arr=crmFiltered(),mc=membershipCounts(),LIMIT=500;
+  $('#crmBody').innerHTML=arr.slice(0,LIMIT).map(c=>{const lc=lastCallOf(c);return`<tr data-open="${c.id}">
+    <td><a href="#" class="link" data-open="${c.id}">${esc(c.name)}</a> ${leadTemp(c)?pill(leadTemp(c)):''}</td><td style="white-space:nowrap">${fmtPhone(c.phone)}</td><td>${esc(c.address)}</td>
+    <td>${mc.get(c.id)||0}</td><td>${c.history.length||''}</td><td>${isDnc(c)?pill('DNC'):pill(lc?.outcome)}</td>
+    <td class="muted" style="white-space:nowrap">${fmtTime(lc?.at)}</td><td class="muted" style="white-space:nowrap">${c.nextCallback&&!isDnc(c)?fmtTime(c.nextCallback):''}</td>
+    <td style="color:var(--ok);font-weight:700">${c.consent&&!isDnc(c)?'✓':''}</td></tr>`}).join('');
+  const total=Object.keys(S.contacts).length;
+  $('#crmCount').textContent=`${arr.length} of ${total} contacts`+(arr.length>LIMIT?` · showing first ${LIMIT}, search to narrow`:'');
+  $('#crmEmpty').textContent=total?(arr.length?'':'No contacts match.'):'No contacts yet. Every list you import is added here.';
+}
+function renderData(){
+  const nC=Object.keys(S.contacts).length,nL=S.lists.length;let calls=0;for(const c of Object.values(S.contacts))calls+=c.history.length;
+  const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
+  const stale=calls>0&&(days===null||days>=7);
+  $('#backupDot').classList.toggle('hidden',!stale);
+  $('#dataInfo').innerHTML=`<b>${nC}</b> contacts · <b>${nL}</b> lists · <b>${calls}</b> calls logged<br>`+
+    `<span style="${stale?'color:var(--na);font-weight:600':''}">${S.lastBackup?`Last backup ${fmtDate(S.lastBackup)}${stale?' — time for a new one':''}`:(calls?'Not backed up yet':'No backup yet')}</span>`;
+}
+function render(){
+  if(!S)return;
+  renderStats();renderData();
+  renderLeadsCount();
+  if(tab==='list')renderListTab();else if(tab==='leads')renderLeadsTab();else if(tab==='lists')renderListsTab();else renderCrmTab();
+  if(modalCid&&!$('#contactModal').classList.contains('hidden'))renderContactModal();
+}
+function setTab(t){
+  tab=t;$('#viewTitle').textContent={list:'Pipeline',leads:'Hot & Warm leads',lists:'All lists',crm:'Contacts'}[t];document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['list','leads','lists','crm'].forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!==t));
+  render();
+}
+
+// ================= exports / backup =================
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+const dstamp=()=>new Date().toISOString().slice(0,10);
+const safe=s=>String(s).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'list';
+function exportList(L){
+  const cols=['name','phone','address','status_in_list','attempts_in_list','last_call','callback','total_calls_all_lists','latest_note','contact_notes','opted_in','consent_source','recording_played'];
+  const rows=L.entries.map(e=>{const c=C(e.cid);if(!c)return null;return[c.name,fmtPhone(c.phone),c.address,entryStatus(e),e.attempts,e.lastCall?new Date(e.lastCall).toLocaleString():'',e.callback||'',c.history.length,latestNote(c),c.notes,c.consent&&!isDnc(c)?'yes':'',c.consentSource,c.recordingPlayed?new Date(c.recordingPlayed).toLocaleString():''].map(q).join(',')}).filter(Boolean);
+  download(`${safe(L.name)}_${dstamp()}.csv`,[cols.join(',')].concat(rows).join('\n'),'text/csv');
+}
+function exportContacts(){
+  const mc=membershipCounts();
+  const cols=['lead','name','phone','address','lists','total_calls','last_outcome','last_call','next_callback','do_not_call','opted_in','consent_source','contact_notes','latest_note'];
+  const rows=crmFiltered().map(c=>{const lc=lastCallOf(c);return[leadTemp(c)||'',c.name,fmtPhone(c.phone),c.address,mc.get(c.id)||0,c.history.length,lc?.outcome||'',lc?new Date(lc.at).toLocaleString():'',c.nextCallback||'',isDnc(c)?'yes':'',c.consent&&!isDnc(c)?'yes':'',c.consentSource,c.notes,latestNote(c)].map(q).join(',')});
+  download(`contacts_${dstamp()}.csv`,[cols.join(',')].concat(rows).join('\n'),'text/csv');
+}
+function exportLog(){
+  const rows=[];
+  for(const c of Object.values(S.contacts))for(const h of c.history)rows.push([h.at,[new Date(h.at).toLocaleDateString(),new Date(h.at).toLocaleTimeString(),c.name,fmtPhone(c.phone),c.address,listName(h.listId),h.outcome,h.dur||0,h.rec?'yes':'',h.note||''].map(q).join(',')]);
+  rows.sort((a,b)=>b[0]-a[0]);
+  if(!rows.length)return toast('No calls logged yet');
+  download(`call_log_${dstamp()}.csv`,['date,time,name,phone,address,list,outcome,duration_sec,recording_played,note'].concat(rows.map(r=>r[1])).join('\n'),'text/csv');
+}
+function backup(){
+  S.lastBackup=Date.now();
+  download(`dialer_backup_${dstamp()}.json`,JSON.stringify({app:'textnow-power-dialer',exportedAt:Date.now(),...S}),'application/json');
+  save();render();toast('Backup downloaded — keep it somewhere safe (Drive, Dropbox, email)');
+}
+async function restore(file){
+  let d;try{d=JSON.parse(await file.text())}catch(e){return toast('That file isn’t a dialer backup')}
+  if(!d||d.v!==2||!d.contacts||!Array.isArray(d.lists))return toast('That file isn’t a dialer backup');
+  if(!confirm(`Replace everything in this dialer with this backup?\n\n${Object.keys(d.contacts).length} contacts · ${d.lists.length} lists · saved ${fmtDate(d.exportedAt)}\n\nTip: back up the current data first if you might need it.`))return;
+  delete d.app;delete d.exportedAt;
+  S={...fresh(),...d,settings:{...DEF_SETTINGS,...(d.settings||{})}};S.deletedLists=S.deletedLists||{};
+  reindex();await flush();endCurrent();loadSettingsUI();toast('Backup restored');
+}
+
+// ================= wiring =================
+function loadSettingsUI(){
+  $('#script').value=S.script||'';
+  ['dialOrder','maxAttempts','leadTz','tnUrl'].forEach(k=>$('#'+k).value=S.settings[k]);
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+['dialOrder','maxAttempts','leadTz','tnUrl'].forEach(k=>$('#'+k).addEventListener('change',e=>{S.settings[k]=k==='maxAttempts'?Number(e.target.value)||10:e.target.value;save();checkHours();render()}));
+$('#script').addEventListener('input',e=>{S.script=e.target.value;save();renderScript()});
+$('#dialBtn').onclick=dialNext;
+$('#skipBtn').onclick=()=>{if(!cur)return;const L=listById(cur.listId);const n=L&&nextEntry(L,cur.cid,false);n?loadEntry(n.cid,L.id):(toast('No more contacts'),endCurrent())};
+$('#recopyBtn').onclick=async()=>{const c=cur&&C(cur.cid);if(c&&await copyText(c.phone))toast('Copied '+fmtPhone(c.phone))};
+$('#openTnBtn').onclick=openTextNow;
+$('#cardInfoBtn').onclick=()=>cur&&openContact(cur.cid);
+document.querySelectorAll('.outcomes button').forEach(b=>b.onclick=()=>record(b.dataset.o));
+
+$('#listSel').onchange=e=>{S.activeListId=e.target.value||null;const L=activeList();if(L)L.archived=false;if(cur&&cur.listId!==S.activeListId)endCurrent();save();render()};
+$('#importBtn').onclick=$('#importBtn2').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{openImport('file',await readSpreadsheet(f),f.name)}catch(err){toast(err.message)}};
+$('#pasteBtn').onclick=()=>openImport('paste');
+$('#impGo').onclick=runImport;
+$('#impCancel').onclick=$('#impCancelX').onclick=closeImport;
+$('#impTarget').onchange=e=>$('#impNameWrap').classList.toggle('hidden',e.target.value!=='__new');
+$('#addBtn').onclick=()=>{
+  const name=prompt('Name');if(name===null)return;
+  const ph=normPhone(prompt('Phone'));if(!ph)return toast('Invalid phone number');
+  const addr=prompt('Address (optional)')||'';
+  let L=activeList(),isNew=false;if(!L){L=newList('Manual adds');isNew=true}
+  const r=importInto(L,isNew,[{name:name.trim(),phone:ph,address:addr.trim(),notes:'',consent:false}]);
+  render();toast(r.dupes?'Already in this list':r.linked?'Added — this number was already in your contacts, history kept':'Contact added');
+};
+$('#exportBtn').onclick=()=>{const L=activeList();if(L)exportList(L)};
+$('#resetBtn').onclick=()=>{const L=activeList();if(!L)return;
+  if(!confirm(`Start "${L.name}" over? Status and tries in this list go back to blank so everyone can be dialed again.\n\nCall history on each contact is kept, and Do Not Call stays.`))return;
+  L.entries.forEach(e=>{e.status='';e.attempts=0;e.lastCall=null;e.callback=null});L.cursor=null;save();endCurrent()};
+$('#closeListBtn').onclick=()=>{const L=activeList();if(!L)return;
+  if(!confirm(`Close "${L.name}"?\n\nIt moves to All lists with every result saved, and you can reopen it any time. Contacts and their call history stay in Contacts.`))return;
+  L.archived=true;S.activeListId=null;save();endCurrent();toast('List closed — find it under All lists')};
+$('#search').oninput=render;$('#filter').onchange=render;
+$('#tbody').onclick=e=>{
+  const o=e.target.closest('[data-open]');if(o){e.preventDefault();return openContact(o.dataset.open)}
+  const tr=e.target.closest('tr');if(!tr)return;const c=C(tr.dataset.cid);if(!c)return;
+  if(isDnc(c))return toast('This contact is marked Do Not Call');
+  if(confirm(`Call ${c.name} now?`))loadEntry(c.id,S.activeListId);
+};
+$('#showArchived').onchange=render;
+$('#listsBody').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const L=listById(b.dataset.id);if(!L)return;
+  const a=b.dataset.act;
+  if(a==='open'){L.archived=false;S.activeListId=L.id;if(cur&&cur.listId!==L.id)endCurrent();save();setTab('list');toast(`“${L.name}” is open — press N to ${L.lastActive?'pick up where you left off':'start'}`)}
+  else if(a==='rename'){const n=prompt('List name',L.name);if(n&&n.trim()){L.name=n.trim();save();render()}}
+  else if(a==='export')exportList(L);
+  else if(a==='archive'){L.archived=!L.archived;if(L.archived&&S.activeListId===L.id){S.activeListId=null;endCurrent()}save();render()}
+  else if(a==='delete'){
+    if(!confirm(`Delete the list "${L.name}"?\n\nThe ${L.entries.length} contacts and their call history stay in Contacts. Only the list itself (its order and per-list statuses) is removed.`))return;
+    S.deletedLists[L.id]=L.name;S.lists=S.lists.filter(x=>x.id!==L.id);
+    if(S.activeListId===L.id){S.activeListId=null;endCurrent()}
+    save();render();toast('List deleted — contacts kept');
+  }
+};
+$('#dncBtn').onclick=()=>$('#dncIn').click();
+$('#dncIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{
+  const nums=[...t.matchAll(/[\d()\-.\s+]{10,}/g)].map(m=>normPhone(m[0])).filter(Boolean);
+  nums.forEach(n=>dncSet.add(n));S.dnc=[...dncSet];
+  let flagged=0;for(const c of Object.values(S.contacts))if(dncSet.has(c.phone)&&!c.dnc){c.dnc=true;c.consent=false;c.nextCallback=null;c.temp=null;flagged++}
+  if(cur&&isDnc(C(cur.cid)))endCurrent();
+  save();render();toast(`${nums.length} DNC numbers loaded · ${flagged} saved contacts flagged`)})};
+$('#crmSearch').oninput=render;$('#crmFilter').onchange=render;
+$('#crmBody').onclick=e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();openContact(o.dataset.open)}};
+$('#crmExportBtn').onclick=exportContacts;
+function openDrawer(sec){$('#drawer').classList.remove('hidden');$('#scrim').classList.remove('hidden');const el=$('#sec-'+sec);if(el)el.scrollIntoView({block:'start'})}
+function closeDrawer(){$('#drawer').classList.add('hidden');$('#scrim').classList.add('hidden')}
+document.querySelectorAll('[data-drawer]').forEach(b=>b.onclick=()=>openDrawer(b.dataset.drawer));
+$('#drawerClose').onclick=closeDrawer;$('#scrim').onclick=closeDrawer;
+$('#leadFilter').onchange=render;$('#leadSearch').oninput=render;$('#leadExportBtn').onclick=exportLeads;
+$('#leadsBody').onclick=e=>{
+  const o=e.target.closest('[data-open]');if(o){e.preventDefault();return openContact(o.dataset.open)}
+  const b=e.target.closest('button');if(!b)return;const c=C(b.dataset.cid);if(!c)return;
+  if(b.dataset.act==='call')callContact(c.id);
+  else if(b.dataset.act==='lead'){if(!b.dataset.t&&!confirm(`Remove ${c.name} from Hot & Warm leads?`))return;setLead(c,b.dataset.t)}
+};
+$('#logExportBtn').onclick=exportLog;
+$('#backupBtn').onclick=backup;
+$('#restoreBtn').onclick=()=>$('#restoreIn').click();
+$('#restoreIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f)};
+$('#contactModal').addEventListener('mousedown',e=>{if(e.target.id==='contactModal')closeContact()});
+$('#importModal').addEventListener('mousedown',e=>{if(e.target.id==='importModal')closeImport()});
+
+$('#playBtn').onclick=playRecording;
+$('#stopBtn').onclick=stopRecording;
+$('#recUploadBtn').onclick=()=>$('#recIn').click();
+$('#recIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  await loadRecording(f,f.name);
+  if(recBuffer){try{await dbPut(ADB,'files','recording',{blob:f,name:f.name})}catch(err){toast('Loaded, but couldn’t save it for next time')}}};
+$('#recPreviewBtn').onclick=togglePreview;
+$('#routeBtn').onclick=connectAudio;
+['outDev','micDev','passthru','muteDuring','monitor'].forEach(k=>$('#'+k).addEventListener('change',applyRouting));
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#drawer').classList.contains('hidden')){closeDrawer();return}
+  if(e.key==='Escape'){if(!$('#contactModal').classList.contains('hidden'))closeContact();else if(!$('#importModal').classList.contains('hidden'))closeImport();return}
+  if(modalOpen())return;
+  if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==='n')dialNext();
+  else if(k==='s'&&cur)$('#skipBtn').click();
+  else if(k==='c'&&cur)$('#recopyBtn').click();
+  else if(k==='p'&&cur)playing?stopRecording():playRecording();
+  else if(cur&&k.length===1&&'123456789'.includes(k))record(['Answered','Voicemail','No Answer','Bad Number','Not Interested','Callback','DNC','Hot','Warm'][Number(k)-1]);
+});
+
+(async()=>{
+  await loadState();
+  loadSettingsUI();checkHours();render();
+  dbGet(ADB,'files','recording').then(v=>{if(v&&v.blob)loadRecording(v.blob,v.name)}).catch(()=>{});
+  setInterval(()=>{if(!cur)render()},60000);
+})();
+</script>
+</body>
+</html>
